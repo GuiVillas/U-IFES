@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Urna.Admin</RootNamespace>
+    <AssemblyName>Urna.Admin</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- O SDK do WPF remove System.IO dos usings implícitos -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Gera o QR do pareamento (C# puro, sem dependências nativas, funciona offline) -->
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Urna.Core\Urna.Core.csproj" />
+  </ItemGroup>
+
+</Project>

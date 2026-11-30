@@ -1,0 +1,108 @@
+<UserControl x:Class="Urna.Admin.Views.UrnaPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Urna.Admin.Infrastructure">
+    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+        <TextBlock Style="{StaticResource H1}" Text="Urna"/>
+        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
+                   Text="Pareamento e situação da conexão com o tablet. A conversa é por Bluetooth ou USB, nunca por rede."/>
+
+        <!-- Situação -->
+        <Border Margin="0,20,0,0" Padding="20,14" BorderThickness="1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="{Binding StatusText}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Content="Conectar urna (cabo USB)"
+                            Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVis}}"
+                            IsEnabled="{Binding IsIdle}" Click="OnConnectUsb"/>
+                    <Button Content="Desconectar urna"
+                            Visibility="{Binding RealUrnaConnected, Converter={StaticResource BoolToVis}}"
+                            Click="OnDisconnectUsb"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                           Text="Para conectar o tablet real: ligue o cabo USB, ative a Depuração USB no Android, abra o aplicativo da Urna no tablet (já pareado com o código abaixo) e clique em Conectar urna."/>
+            </StackPanel>
+        </Border>
+
+        <!-- Pareamento -->
+        <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
+            <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Pareamento da urna"/>
+                <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Na urna (tablet), abra o pareamento e leia este QR com a câmera. Se a câmera falhar, digite o código abaixo. Quem tiver esta chave consegue conversar com o notebook: não fotografe nem envie."/>
+
+                <infra:ResponsiveGrid MinItemWidth="260" Gap="24" RowGap="16" Margin="0,18,0,0">
+                    <Border BorderBrush="{StaticResource LineStrongBrush}" BorderThickness="1" Padding="10" HorizontalAlignment="Left"
+                            Background="White">
+                        <Image Source="{Binding QrImage}" Width="220" Height="220" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,4" Text="Código para digitar"/>
+                        <TextBox Text="{Binding CodeText, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="14"
+                                 TextWrapping="Wrap"/>
+                        <Button Content="Copiar código" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnCopyCode"/>
+                    </StackPanel>
+                </infra:ResponsiveGrid>
+
+                <StackPanel Margin="0,22,0,0" IsEnabled="{Binding CanRegenerate}">
+                    <Button Content="Gerar nova chave" HorizontalAlignment="Left" Click="OnRegenerate"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Só é possível gerar uma nova chave enquanto a eleição está em preparação; depois a urna já foi pareada e lacrada."/>
+            </StackPanel>
+        </Border>
+
+        <!-- Chave da eleição -->
+        <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24">
+            <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Chave da eleição"/>
+                <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Sela os votos. A urna recebe só a parte pública e não consegue ler o que guarda; a parte secreta fica no notebook, protegida pelas senhas dos dois masters, e só se abre na apuração."/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" Text="Ainda não gerada."
+                           Visibility="{Binding NoKey, Converter={StaticResource BoolToVis}}"/>
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding HasKey, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,4" Text="Impressão digital (confira na urna e anote na ata)"/>
+                    <TextBlock Text="{Binding KeyFingerprint}" FontFamily="Consolas" FontSize="18"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding KeyButtonText}"
+                            IsEnabled="{Binding CanRegenerate}" Click="OnGenerateKey"/>
+                    <Button Content="Enviar configuração à urna" Margin="10,0,0,0"
+                            IsEnabled="{Binding CanSendConfig}" Click="OnSendConfig"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Só em preparação. A configuração (chapas, fotos e chave pública) também segue sozinha ao conectar a urna e ao abrir a votação."/>
+            </StackPanel>
+        </Border>
+
+        <!-- Desenvolvimento -->
+        <Border Style="{StaticResource Card}" Margin="0,20,0,0" Padding="24" Visibility="{Binding IsDev, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="Modo de desenvolvimento"/>
+                <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Simulador de urna: faz o papel do tablet para testar o fluxo da mesa de ponta a ponta (aprovar, votar, concluir)."/>
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Content="Conectar simulador de urna"
+                            Visibility="{Binding SimulatorStopped, Converter={StaticResource BoolToVis}}"
+                            IsEnabled="{Binding IsIdle}" Click="OnStartSimulator"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="Abrir janela do simulador"
+                            Visibility="{Binding ShowSimulatorControls, Converter={StaticResource BoolToVis}}" Click="OnOpenSimulator"/>
+                    <Button Content="Desconectar simulador" Margin="10,0,0,0"
+                            Visibility="{Binding ShowSimulatorControls, Converter={StaticResource BoolToVis}}" Click="OnStopSimulator"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

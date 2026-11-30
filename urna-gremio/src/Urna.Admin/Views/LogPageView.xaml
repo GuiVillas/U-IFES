@@ -1,0 +1,115 @@
+<UserControl x:Class="Urna.Admin.Views.LogPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Urna.Admin.Views">
+    <StackPanel MaxWidth="960" HorizontalAlignment="Left">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource H1}" Text="Registro"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0"
+                           Text="Tudo o que acontece no sistema fica aqui, encadeado por hash: não dá para alterar ou apagar um registro sem a conferência acusar."/>
+            </StackPanel>
+            <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="12,0,0,0" HorizontalAlignment="Right" MaxWidth="360">
+                <Button Content="Salvar registro em CSV" Margin="0,0,8,8" Click="OnExport"/>
+                <Button Style="{StaticResource PrimaryButton}" Content="Verificar agora" Margin="0,0,0,8"
+                        IsEnabled="{Binding IsIdle}" Click="OnVerify"/>
+            </WrapPanel>
+        </Grid>
+
+        <!-- Integridade -->
+        <Border Margin="0,20,0,0" Padding="20,16" BorderThickness="1,1,1,1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource LineStrongBrush}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOk}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsBroken}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel>
+                <TextBlock Style="{StaticResource H2}" Text="{Binding IntegrityTitle}"/>
+                <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding IntegrityText}"/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,4" Text="Hash da cabeça (anote na ata ao abrir e ao encerrar a eleição)"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding HeadHash, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12"/>
+                    <Button Grid.Column="1" Content="Copiar" Margin="8,0,0,0" Click="OnCopyHead"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Filtros -->
+        <views:SearchBox Margin="0,20,0,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Placeholder="Buscar por usuário, ação ou detalhes"/>
+        <ItemsControl ItemsSource="{Binding Categories}" Margin="0,12,0,0" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <RadioButton Style="{StaticResource FilterChip}" GroupName="LogCategory"
+                                 Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding ResultText}"/>
+
+        <!-- Lista -->
+        <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="20,14" Text="{Binding EmptyText}"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+                <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,10">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsBad}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Label}" Margin="0,0,10,0"/>
+                                        <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center">
+                                            <Run Text="#"/><Run Text="{Binding Seq, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding TimeText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding User, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource Body}" FontSize="13" TextWrapping="Wrap" Text="{Binding Details}"
+                                               Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Style="{StaticResource Muted}" FontFamily="Consolas" FontSize="11" Text="{Binding Code}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Button Content="Mostrar mais" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnLoadMore"
+                Visibility="{Binding CanLoadMore, Converter={StaticResource BoolToVis}}"/>
+    </StackPanel>
+</UserControl>

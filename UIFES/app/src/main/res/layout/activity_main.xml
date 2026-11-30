@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F5F8">
+
+    <!-- =================================================================================
+         TELA 1: ADMINISTRAÇÃO / PAREAMENTO / ESPERA DO ELEITOR
+         ================================================================================= -->
+    <ScrollView
+        android:id="@+id/panelStandby"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Cabeçalho IFES -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#2B8A3E"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="URNA ELETRÔNICA — GRÊMIO ESTUDANTIL"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtElectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="IFES Campus Serra · Modo Offline Criptografado"
+                    android:textColor="#E7F3E9"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Faixa de Situação da Conexão / Liberação -->
+            <LinearLayout
+                android:id="@+id/bannerStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="#FFFFFF"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/txtUrnaStatusHeadline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AGUARDANDO PAREAMENTO E CONFIGURAÇÃO"
+                    android:textColor="#18212F"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtUrnaStatusSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Escuta USB (ADB) ativa na porta 28451."
+                    android:textColor="#5B6678"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- Cartão de Resumo da Eleição Carregada e Votos Guardados -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="#FFFFFF"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DADOS DA URNA"
+                    android:textColor="#18212F"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtConfigDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
+                    android:text="Nenhuma configuração de eleição recebida ainda."
+                    android:textColor="#18212F"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/txtVotesCounter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Votos selados guardados nesta urna: 0"
+                    android:textColor="#2B8A3E"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnDemoVote"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:backgroundTint="#3B5B7E"
+                        android:text="Testar tela de voto (Demonstração)"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/btnLockKiosk"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:backgroundTint="#5B6678"
+                        android:text="Fixar tela (Quiosque)"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Cartão de Pareamento com o Notebook -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="#FFFFFF"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CHAVE DE PAREAMENTO COM O NOTEBOOK"
+                    android:textColor="#18212F"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Na tela 'Urna' do notebook, copie ou leia o código de 14 grupos de 4 caracteres (ou payload URNA1:...) e cole/digite abaixo:"
+                    android:textColor="#5B6678"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/edtPairingCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="#F3F5F8"
+                    android:fontFamily="monospace"
+                    android:hint="XXXX-XXXX-XXXX-XXXX-..."
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:padding="12dp"
+                    android:textColor="#18212F"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnSavePairing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:backgroundTint="#2B8A3E"
+                        android:text="Salvar chave de pareamento"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/btnResetUrna"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:backgroundTint="#B42318"
+                        android:text="Zerar urna"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- =================================================================================
+         TELA 2: CABINE DE VOTAÇÃO (ESTILO TSE) — EXIBIDA QUANDO O ELEITOR ESTÁ LIBERADO
+         ================================================================================= -->
+    <LinearLayout
+        android:id="@+id/panelVoting"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#DCE1E9"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <!-- Topo da Cabine -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#18212F"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:id="@+id/txtBallotHeader"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ELEIÇÃO DO GRÊMIO ESTUDANTIL"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtBallotTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="Tempo: 10:00"
+                android:textColor="#E7F3E9"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Corpo principal: Visor (Esquerda) + Teclado da Urna (Direita) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:weightSum="10">
+
+            <!-- VISOR DA URNA (Lado Esquerdo) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="5.8"
+                android:background="#FFFFFF"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/txtScreenPrompt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SEU VOTO PARA"
+                    android:textColor="#5B6678"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="CHAPA DO GRÊMIO"
+                    android:textColor="#18212F"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <!-- Caixas dos dígitos -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/lblNumero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:text="Número:"
+                        android:textColor="#18212F"
+                        android:textSize="16sp" />
+
+                    <LinearLayout
+                        android:id="@+id/digitsContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </LinearLayout>
+
+                <!-- Área dos dados da chapa / Branco / Nulo -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/imgSlatePhoto"
+                        android:layout_width="116dp"
+                        android:layout_height="116dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="#F3F5F8"
+                        android:contentDescription="Foto da chapa"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtSlateName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Digite o número da chapa"
+                            android:textColor="#18212F"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtSlateSlogan"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text=""
+                            android:textColor="#5B6678"
+                            android:textSize="15sp"
+                            android:textStyle="italic" />
+
+                        <TextView
+                            android:id="@+id/txtSlateMembers"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text=""
+                            android:textColor="#18212F"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Rodapé de instruções do Visor (TSE) -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="#18212F" />
+
+                <TextView
+                    android:id="@+id/txtFooterInstructions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Aperte a tecla:\nVERDE para CONFIRMAR este voto\nLARANJA para CORRIGIR este voto"
+                    android:textColor="#18212F"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- TECLADO DA URNA (Lado Direito) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="4.2"
+                android:background="#222831"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <!-- Teclas 1 a 9 e 0 -->
+                <GridLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:columnCount="3"
+                    android:rowCount="4">
+
+                    <Button android:id="@+id/key1" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="1" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Button android:id="@+id/key2" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="2" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Button android:id="@+id/key3" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="3" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+
+                    <Button android:id="@+id/key4" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="4" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Button android:id="@+id/key5" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="5" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Button android:id="@+id/key6" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="6" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+
+                    <Button android:id="@+id/key7" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="7" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Button android:id="@+id/key8" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="8" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Button android:id="@+id/key9" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="9" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+
+                    <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" />
+                    <Button android:id="@+id/key0" android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" android:layout_margin="4dp" android:backgroundTint="#11151C" android:text="0" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_rowWeight="1" android:layout_columnWeight="1" />
+                </GridLayout>
+
+                <!-- BRANCO / CORRIGE / CONFIRMA -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="68dp"
+                    android:layout_marginTop="8dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnBranco"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_margin="3dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#FFFFFF"
+                        android:text="BRANCO"
+                        android:textColor="#18212F"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnCorrige"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_margin="3dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#E65100"
+                        android:text="CORRIGE"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnConfirma"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_margin="3dp"
+                        android:layout_weight="1.15"
+                        android:backgroundTint="#2B8A3E"
+                        android:text="CONFIRMA"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- =================================================================================
+         TELA 3: "FIM" — EXIBIDA BREVEMENTE APÓS A CONFIRMAÇÃO DO VOTO
+         ================================================================================= -->
+    <LinearLayout
+        android:id="@+id/panelFim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FFFFFF"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="FIM"
+            android:textColor="#18212F"
+            android:textSize="96sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="SEU VOTO FOI COMPUTADO E SELADO COM SEGURANÇA"
+            android:textColor="#2B8A3E"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</FrameLayout>

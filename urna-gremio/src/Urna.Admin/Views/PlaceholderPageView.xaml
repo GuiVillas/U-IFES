@@ -1,0 +1,10 @@
+<UserControl x:Class="Urna.Admin.Views.PlaceholderPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+        <TextBlock Style="{StaticResource H1}" Text="{Binding Title}"/>
+        <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding Message}"/>
+        </Border>
+    </StackPanel>
+</UserControl>

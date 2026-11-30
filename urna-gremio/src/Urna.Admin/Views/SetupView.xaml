@@ -1,0 +1,71 @@
+<UserControl x:Class="Urna.Admin.Views.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Urna.Admin.Infrastructure"
+             xmlns:v="clr-namespace:Urna.Admin.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Style="{StaticResource Card}" MaxWidth="560" HorizontalAlignment="Stretch" Margin="24,32">
+            <StackPanel>
+                <v:BrandMark HorizontalAlignment="Left"/>
+                <TextBlock Style="{StaticResource H1}" Text="Instalação da eleição" Margin="0,16,0,4"/>
+                <TextBlock Style="{StaticResource Muted}"
+                           Text="Cadastre os dois masters da Comissão Eleitoral. O banco só abre com as senhas dos dois."/>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Nome da eleição"/>
+                <TextBox Text="{Binding ElectionName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Style="{StaticResource H2}" Text="Master 1" Margin="0,24,0,0"/>
+                <infra:ResponsiveGrid MinItemWidth="210" Gap="16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Nome"/>
+                        <TextBox Text="{Binding Master1Name, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Login"/>
+                        <TextBox Text="{Binding Master1Login, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </infra:ResponsiveGrid>
+                <infra:ResponsiveGrid MinItemWidth="210" Gap="16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Senha (mín. 10 caracteres)"/>
+                        <PasswordBox x:Name="Pw1"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Confirmar senha"/>
+                        <PasswordBox x:Name="Confirm1"/>
+                    </StackPanel>
+                </infra:ResponsiveGrid>
+
+                <TextBlock Style="{StaticResource H2}" Text="Master 2" Margin="0,24,0,0"/>
+                <infra:ResponsiveGrid MinItemWidth="210" Gap="16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Nome"/>
+                        <TextBox Text="{Binding Master2Name, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Login"/>
+                        <TextBox Text="{Binding Master2Login, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </infra:ResponsiveGrid>
+                <infra:ResponsiveGrid MinItemWidth="210" Gap="16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Senha (mín. 10 caracteres)"/>
+                        <PasswordBox x:Name="Pw2"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Confirmar senha"/>
+                        <PasswordBox x:Name="Confirm2"/>
+                    </StackPanel>
+                </infra:ResponsiveGrid>
+
+
+                <TextBlock Style="{StaticResource Muted}" Margin="0,16,0,0">
+                    <Run Text="Os dados ficam em: "/><Run Text="{Binding DataDirectory, Mode=OneWay}"/>
+                </TextBlock>
+
+                <Button Style="{StaticResource PrimaryButton}" Content="Criar eleição" Margin="0,20,0,0"
+                        IsEnabled="{Binding IsIdle}" Click="OnCreate"/>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

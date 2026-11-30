@@ -1,0 +1,24 @@
+<UserControl x:Class="Urna.Admin.Views.UnlockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Urna.Admin.Views">
+    <Border Style="{StaticResource Card}" MaxWidth="460" Margin="24" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+        <StackPanel>
+            <v:BrandMark HorizontalAlignment="Left"/>
+            <TextBlock Style="{StaticResource H1}" Text="Desbloquear eleição" Margin="0,16,0,4"/>
+            <TextBlock Style="{StaticResource Muted}"
+                       Text="Os dois masters da Comissão Eleitoral digitam suas senhas, em qualquer ordem."/>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Senha de um master"/>
+            <PasswordBox x:Name="PwA"/>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="Senha do outro master"/>
+            <PasswordBox x:Name="PwB"/>
+
+
+            <Button Style="{StaticResource PrimaryButton}" Content="Desbloquear" Margin="0,20,0,0"
+                    IsDefault="True" IsEnabled="{Binding IsIdle}" Click="OnUnlock"/>
+            <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" Text="Abrindo o banco… isso leva alguns segundos."
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+    </Border>
+</UserControl>
