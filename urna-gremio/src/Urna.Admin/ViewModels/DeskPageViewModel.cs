@@ -20,6 +20,7 @@ public sealed class DeskRow
             "LIBERACAO_CANCELADA" => "Liberação cancelada",
             "LIBERACAO_FALHOU" => "Liberação falhou",
             "VOTO_CONCLUIDO" => "Voto concluído",
+            "VOTOS_CONCLUIDOS_MANUAL" => "Votos concluídos (reconciliação)",
             _ => e.Acao,
         };
         Details = e.Detalhes;

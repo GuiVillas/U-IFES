@@ -455,4 +455,58 @@ public class VotingDeskServiceTests
         Assert.Throws<AccessDeniedException>(() =>
             Lifecycle(f).Open(mesario, TestVault.Pw1, TestVault.Pw2));
     }
+
+    [Fact]
+    public void CompleteAllReleasedManually_marks_released_voters_as_voted_and_allows_closing()
+    {
+        using var f = OpenElection();
+        long id1 = f.Voters.FindByRegistration(f.Ana, "A001")!.Id;
+        long id3 = f.Voters.FindByRegistration(f.Ana, "A003")!.Id;
+        Desk(f).Approve(f.Ana, id1);
+        Desk(f).Approve(f.Ana, id3);
+
+        (CeremonyResult ceremony, int updated) = Desk(f).CompleteAllReleasedManually(
+            f.Ana, TestVault.Pw1, TestVault.Pw2, "Aviso da urna não chegou ao PC");
+
+        Assert.Equal(2, updated);
+        Assert.Equal(VoterStatus.Voted, StatusOf(f, "A001"));
+        Assert.Equal(VoterStatus.Ineligible, StatusOf(f, "A002"));
+        Assert.Equal(VoterStatus.Voted, StatusOf(f, "A003"));
+        Assert.Equal(0L, TestVault.Scalar<long>(f.Vault, "SELECT count(*) FROM liberacao WHERE situacao = 'ATIVA';"));
+        Assert.Equal(2L, TestVault.Scalar<long>(f.Vault, "SELECT count(*) FROM liberacao WHERE situacao = 'CONCLUIDA';"));
+        Assert.Equal(f.Vault.Log.HeadHash(), ceremony.HeadHash);
+        Assert.True(f.Vault.Log.Verify().Ok);
+
+        string details = f.Vault.Log.Read().Single(e => e.Acao == "VOTOS_CONCLUIDOS_MANUAL").Detalhes;
+        Assert.Contains("ana", details);
+        Assert.Contains("bruno", details);
+        Assert.Contains("2", details);
+        Assert.DoesNotContain(TestVault.Pw1, details);
+        Assert.DoesNotContain(TestVault.Pw2, details);
+
+        Lifecycle(f).Close(f.Ana, TestVault.Pw1, TestVault.Pw2);
+        Assert.Equal(ElectionState.Closed, f.Settings.Get().State);
+    }
+
+    [Fact]
+    public void CompleteAllReleasedManually_requires_both_masters_permission_reason_and_released_voters()
+    {
+        using var f = OpenElection();
+        Session mesario = f.LoginMesario();
+        long id1 = f.Voters.FindByRegistration(f.Ana, "A001")!.Id;
+
+        Assert.Throws<InvalidOperationException>(() =>
+            Desk(f).CompleteAllReleasedManually(f.Ana, TestVault.Pw1, TestVault.Pw2, "Motivo"));
+
+        Desk(f).Approve(f.Ana, id1);
+
+        Assert.Throws<AccessDeniedException>(() =>
+            Desk(f).CompleteAllReleasedManually(mesario, TestVault.Pw1, TestVault.Pw2, "Motivo"));
+        Assert.Throws<ArgumentException>(() =>
+            Desk(f).CompleteAllReleasedManually(f.Ana, TestVault.Pw1, TestVault.Pw2, "  "));
+        Assert.ThrowsAny<AuthenticationFailedException>(() =>
+            Desk(f).CompleteAllReleasedManually(f.Ana, TestVault.Pw1, TestVault.Pw1, "Motivo"));
+
+        Assert.Equal(VoterStatus.Released, StatusOf(f, "A001"));
+    }
 }

@@ -43,6 +43,17 @@
                 <TextBlock Style="{StaticResource H2}" Text="Encerrar a votação"/>
                 <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" TextWrapping="Wrap"
                            Text="Só é possível encerrar quando nenhum eleitor estiver liberado sem ter votado. Depois de encerrada, a mesa não libera mais ninguém. Os dois masters digitam a sua senha."/>
+
+                <Border Style="{StaticResource WarningBanner}" Margin="0,14,0,0"
+                        Visibility="{Binding ShowReconcileReleased, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Body}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap"
+                                   Text="{Binding ReconcileSummary}"/>
+                        <Button Content="Confirmar liberados como VOTOU (reconciliar)…" HorizontalAlignment="Left"
+                                Margin="0,12,0,0" Click="OnReconcileReleased"/>
+                    </StackPanel>
+                </Border>
+
                 <Button Style="{StaticResource DangerButton}" Content="Encerrar votação" HorizontalAlignment="Left"
                         Margin="0,16,0,0" Click="OnClose"/>
             </StackPanel>

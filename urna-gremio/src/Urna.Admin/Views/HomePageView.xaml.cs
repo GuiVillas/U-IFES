@@ -34,6 +34,18 @@ public partial class HomePageView : UserControl
             vm.CloseElectionAsync);
     }
 
+    private void OnReconcileReleased(object sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        int count = vm.ReleasedCount;
+        MastersConfirmDialog.Run(Window.GetWindow(this), "Confirmar liberados como VOTOU",
+            $"Marcar todos os {count} eleitor(es) atualmente como LIBERADO para VOTOU? " +
+            "Confirme antes na tela da urna se o total de votos selados confere. " +
+            "Esta ação exige as senhas dos dois masters e fica registrada no log de auditoria.",
+            "Confirmar como VOTOU", "Eleitores liberados marcados como VOTOU. Agora já é possível encerrar a votação.",
+            danger: false, vm.ReconcileReleasedAsync);
+    }
+
     private void OnCountFromUrna(object sender, RoutedEventArgs e)
     {
         if (Vm is not { } vm) return;

@@ -17,6 +17,8 @@ public sealed class HomePageViewModel : ScreenViewModel
     private ElectionState _electionState;
     private ElectionCountResult? _countResult;
     private string _legalText = ElectionCountService.DefaultLegalText;
+    private int _releasedCount;
+    private int _votedCount;
 
     public HomePageViewModel(AppState state)
     {
@@ -40,6 +42,13 @@ public sealed class HomePageViewModel : ScreenViewModel
     public bool ShowOpen => CanOpenClose && _electionState == ElectionState.Preparation;
     public bool ShowZeresima => CanViewLog && _electionState == ElectionState.Preparation;
     public bool ShowClose => CanOpenClose && _electionState == ElectionState.Open;
+    public int ReleasedCount => _releasedCount;
+    public bool ShowReconcileReleased => ShowClose && _releasedCount > 0;
+    public string ReconcileSummary =>
+        $"Há {_releasedCount} eleitor(es) como LIBERADO e {_votedCount} como VOTOU. " +
+        $"Se os eleitores já votaram na urna mas o aviso não chegou ao PC, confira se o total ({_releasedCount + _votedCount}) " +
+        "bate com o contador de votos selados exibido na tela da urna antes de confirmar. " +
+        "Se algum eleitor liberado NÃO votou, cancele primeiro a liberação dele na tela Autorizar voto.";
     public bool ShowCountAction => CanOpenClose && (_electionState == ElectionState.Closed || _electionState == ElectionState.Counted);
     public bool HasCountResult => _countResult is not null;
     public bool IsAnnulled => _countResult?.IsAnnulledByBlankMajority == true;
@@ -66,6 +75,17 @@ public sealed class HomePageViewModel : ScreenViewModel
         _electionState = s.State;
         if (CanViewLog)
             _countResult = _state.Counter.Get(_state.Session!);
+        if (CanOpenClose && _electionState == ElectionState.Open)
+        {
+            var counts = _state.Desk.GetCounts(_state.Session!);
+            _releasedCount = counts.Released;
+            _votedCount = counts.Voted;
+        }
+        else
+        {
+            _releasedCount = 0;
+            _votedCount = 0;
+        }
         Rows = new List<InfoRow>
         {
             new("Situação da eleição", StateText(s.State)),
@@ -77,6 +97,9 @@ public sealed class HomePageViewModel : ScreenViewModel
         Raise(nameof(ShowOpen));
         Raise(nameof(ShowZeresima));
         Raise(nameof(ShowClose));
+        Raise(nameof(ReleasedCount));
+        Raise(nameof(ShowReconcileReleased));
+        Raise(nameof(ReconcileSummary));
         Raise(nameof(ShowCountAction));
         Raise(nameof(HasCountResult));
         Raise(nameof(IsAnnulled));
@@ -120,6 +143,18 @@ public sealed class HomePageViewModel : ScreenViewModel
         CeremonyResult result = await Task.Run(() => lifecycle.Close(session, passwordA, passwordB));
         Refresh();
         return result;
+    }
+
+    /// <summary>Marca todos os eleitores atualmente LIBERADO como VOTOU, com confirmação dos dois masters.</summary>
+    public async Task<CeremonyResult> ReconcileReleasedAsync(string passwordA, string passwordB)
+    {
+        var desk = _state.Desk;
+        var session = _state.Session!;
+        (CeremonyResult ceremony, _) = await Task.Run(() => desk.CompleteAllReleasedManually(
+            session, passwordA, passwordB,
+            "Reconciliação de votos já gravados na urna cujo aviso de conclusão não chegou ao PC."));
+        Refresh();
+        return ceremony;
     }
 
     /// <summary>Coleta os votos selados da urna conectada e realiza a apuração com as senhas dos dois masters.</summary>

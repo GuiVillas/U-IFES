@@ -260,6 +260,47 @@ public sealed class VotingDeskService
         }
     }
 
+    /// <summary>
+    /// Confirma como VOTOU todos os eleitores atualmente com situação LIBERADO (reconciliação quando os votos foram
+    /// gravados na urna mas o aviso de conclusão não chegou ao notebook). Exige as senhas dos DOIS masters e grava no log.
+    /// </summary>
+    public (CeremonyResult Ceremony, int UpdatedCount) CompleteAllReleasedManually(
+        Session session, string passwordA, string passwordB, string reason)
+    {
+        lock (Gate)
+        {
+            _users.Authorize(session, Permission.OpenCloseElection);
+
+            string cleanReason = (reason ?? string.Empty).Trim();
+            if (cleanReason.Length == 0)
+                throw new ArgumentException("Informe o motivo da reconciliação.");
+            if (cleanReason.Length > MaxNoteLength)
+                throw new ArgumentException($"O motivo pode ter no máximo {MaxNoteLength} caracteres.");
+
+            RequireOpen();
+
+            int releasedCount = (int)SqlHelper.ScalarLong(Db, null,
+                "SELECT count(*) FROM eleitor WHERE status = 'LIBERADO';");
+            if (releasedCount == 0)
+                throw new InvalidOperationException("Não há eleitores liberados pendentes para reconciliar.");
+
+            (UserInfo first, UserInfo second) = _users.VerifyMasterPair(passwordA, passwordB);
+            string headBefore = _vault.Log.HeadHash();
+
+            using SqliteTransaction tx = Db.BeginTransaction();
+            SqlHelper.Exec(Db, tx,
+                "UPDATE liberacao SET situacao = 'CONCLUIDA' " +
+                "WHERE situacao = 'ATIVA' AND eleitor_id IN (SELECT id FROM eleitor WHERE status = 'LIBERADO');");
+            SqlHelper.Exec(Db, tx, "UPDATE eleitor SET status = 'VOTOU' WHERE status = 'LIBERADO';");
+            _vault.Log.Append(tx, session.Login, "VOTOS_CONCLUIDOS_MANUAL",
+                $"Confirmada por {first.Login} e {second.Login}. Eleitores reconciliados: {releasedCount}. " +
+                $"Motivo: {cleanReason}. Hash do log antes desta ação: {headBefore}.");
+            tx.Commit();
+
+            return (new CeremonyResult(_vault.Log.HeadHash(), first.Login, second.Login), releasedCount);
+        }
+    }
+
     /// <summary>Contagens para a tela da mesa (o mesário não tem acesso à lista de eleitores).</summary>
     public VoterCounts GetCounts(Session session)
     {
@@ -298,7 +339,7 @@ public sealed class VotingDeskService
             using SqliteCommand cmd = Db.CreateCommand();
             cmd.CommandText =
                 "SELECT seq, data_hora, usuario, acao, detalhes FROM log_auditoria " +
-                "WHERE acao IN ('VOTO_APROVADO', 'VOTO_RECUSADO', 'LIBERACAO_CANCELADA', 'LIBERACAO_FALHOU', 'VOTO_CONCLUIDO') " +
+                "WHERE acao IN ('VOTO_APROVADO', 'VOTO_RECUSADO', 'LIBERACAO_CANCELADA', 'LIBERACAO_FALHOU', 'VOTO_CONCLUIDO', 'VOTOS_CONCLUIDOS_MANUAL') " +
                 "ORDER BY seq DESC LIMIT $limit;";
             cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 200));
             using SqliteDataReader r = cmd.ExecuteReader();

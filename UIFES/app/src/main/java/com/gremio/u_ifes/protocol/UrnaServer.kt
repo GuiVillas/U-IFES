@@ -5,6 +5,8 @@ import java.io.Closeable
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Servidor da Urna Android que escuta conexões do notebook pelo cabo USB (porta local 28451 via ADB forward),
@@ -17,6 +19,9 @@ class UrnaServer(
 ) : Closeable {
 
     private val lock = Any()
+    private val sendExecutor: ExecutorService = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "UrnaServerSend").apply { isDaemon = true }
+    }
     @Volatile private var running = false
     private var serverSocket: ServerSocket? = null
     private var activeChannel: SecureChannel? = null
@@ -29,6 +34,7 @@ class UrnaServer(
 
     private var activeTicket: ByteArray? = null
     private var ticketExpiresAtMillis: Long = 0L
+    private val pendingVoteDones = ArrayList<ByteArray>()
 
     private var incomingConfig: ByteArray? = null
     private var incomingReceived: Int = 0
@@ -110,7 +116,6 @@ class UrnaServer(
         }
 
         val ticket: ByteArray
-        val channel: SecureChannel?
         val currentConfig: ElectionConfig
         synchronized(lock) {
             expireIfNeededLocked()
@@ -119,20 +124,30 @@ class UrnaServer(
             ticket = t
             activeTicket = null
             currentConfig = cfg
-            channel = activeChannel
 
             val envelope = SealedVote.seal(choice, currentConfig.publicKey)
             storage.storeSealedVote(envelope)
+            pendingVoteDones.add(ticket)
         }
 
-        try {
-            channel?.send(ProtocolMessage.VoteDone(ticket, ByteArray(0)))
-            channel?.send(ProtocolMessage.Status(currentState()))
-        } catch (_: Exception) {
+        enqueueSend {
+            val ch = synchronized(lock) { activeChannel } ?: return@enqueueSend
+            try {
+                ch.send(ProtocolMessage.VoteDone(ticket, ByteArray(0)))
+                ch.send(ProtocolMessage.Status(currentState()))
+            } catch (_: Exception) {
+            }
         }
 
         onStateChanged()
         return true
+    }
+
+    private fun enqueueSend(action: () -> Unit) {
+        try {
+            sendExecutor.execute(action)
+        } catch (_: Exception) {
+        }
     }
 
     fun reloadConfig() {
@@ -144,6 +159,7 @@ class UrnaServer(
 
     override fun close() {
         running = false
+        sendExecutor.shutdownNow()
         try { serverSocket?.close() } catch (_: Exception) {}
         synchronized(lock) {
             try { activeChannel?.close() } catch (_: Exception) {}
@@ -184,14 +200,20 @@ class UrnaServer(
             return
         }
 
+        val pending: List<ByteArray>
         synchronized(lock) {
             try { activeChannel?.close() } catch (_: Exception) {}
             activeChannel = channel
             isConnected = true
+            pending = pendingVoteDones.toList()
         }
         onStateChanged()
 
         try {
+            for (ticket in pending) {
+                channel.send(ProtocolMessage.VoteDone(ticket, ByteArray(0)))
+            }
+            channel.send(ProtocolMessage.Status(currentState()))
             while (running) {
                 val msg = channel.receive(300) ?: continue
                 handleMessage(channel, msg)
@@ -280,6 +302,11 @@ class UrnaServer(
                     channel.send(res)
                     channel.send(ProtocolMessage.Status(currentState()))
                     onStateChanged()
+                }
+            }
+            is ProtocolMessage.VoteDoneAck -> {
+                synchronized(lock) {
+                    pendingVoteDones.removeAll { it.contentEquals(message.ticketId) }
                 }
             }
             is ProtocolMessage.CollectRequest -> {
